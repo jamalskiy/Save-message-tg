@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --spacing-safe: env(safe-area-inset-bottom);
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom, 20px), 20px);
+  }
+}
+

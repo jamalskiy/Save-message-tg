@@ -1,0 +1,6 @@
+{
+  "name": "SpyGram",
+  "description": "A read-only messenger that tracks deleted and edited messages in real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
