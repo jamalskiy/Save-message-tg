@@ -17,7 +17,6 @@ async def handle_business_connection(connection: BusinessConnection):
                 connection_id=connection.id,
                 owner_id=connection.user.id
             )
-            session.add(new_conn)
             await session.merge(new_conn) # ON CONFLICT DO UPDATE essentially handled by merge if pk matches
             await session.commit()
             await bot.send_message(chat_id=connection.user.id, text="Бот подключён 👁️")

@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
-import { HelpCircle, Trash2, Info } from 'lucide-react';
+import { HelpCircle, Trash2, Info, UserCircle2 } from 'lucide-react';
 import { Modal } from './Modal';
 
-export function SettingsTab() {
+export function SettingsTab({ tgUser }: { tgUser: any }) {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isDataOpen, setIsDataOpen] = useState(false);
   const [isFaqOpen, setIsFaqOpen] = useState(false);
+
+  // Safely extract user info
+  const firstName = tgUser?.first_name || 'Неизвестный';
+  const lastName = tgUser?.last_name || '';
+  const fullName = `${firstName} ${lastName}`.trim();
+  const username = tgUser?.username ? `@${tgUser.username}` : 'Без username';
+  // Note: Telegram WebApp API might not provide photo_url depending on privacy settings
+  const photoUrl = tgUser?.photo_url;
 
   return (
     <div className="pb-24 min-h-[100dvh] bg-gray-50">
@@ -15,14 +23,20 @@ export function SettingsTab() {
 
       <div className="p-4 space-y-6">
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-4">
-          <img 
-            src="https://i.pravatar.cc/150?u=me" 
-            alt="My Profile" 
-            className="w-16 h-16 rounded-full object-cover border-2 border-gray-50"
-          />
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">Мой Профиль</h2>
-            <p className="text-sm text-gray-500">+7 (999) 123-45-67</p>
+          {photoUrl ? (
+            <img 
+              src={photoUrl} 
+              alt="My Profile" 
+              className="w-16 h-16 rounded-full object-cover border-2 border-gray-50 shrink-0"
+            />
+          ) : (
+            <div className="w-16 h-16 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <UserCircle2 className="w-10 h-10" />
+            </div>
+          )}
+          <div className="overflow-hidden">
+            <h2 className="text-lg font-bold text-gray-900 truncate">{fullName}</h2>
+            <p className="text-sm text-gray-500 truncate">{username}</p>
           </div>
         </div>
 
@@ -36,7 +50,7 @@ export function SettingsTab() {
         </div>
 
         <div className="text-center text-xs text-gray-400 pt-4">
-          SpyGram v1.0.0
+          SpyGram v1.0.1
         </div>
       </div>
 

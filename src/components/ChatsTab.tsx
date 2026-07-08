@@ -2,57 +2,72 @@ import React, { useState } from 'react';
 import { mockChats } from '../data/mock';
 import { Chat, Message } from '../types';
 import { formatTime, cn } from '../lib/utils';
-import { ArrowLeft, MoreHorizontal, History, Info } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, History, Info, MessageSquareOff } from 'lucide-react';
 import { Modal } from './Modal';
 import { DiffViewer } from './DiffViewer';
 
-export function ChatsTab() {
+export function ChatsTab({ tgUser }: { tgUser?: any }) {
   const [activeChat, setActiveChat] = useState<Chat | null>(null);
 
   if (activeChat) {
     return <ChatDetailView chat={activeChat} onBack={() => setActiveChat(null)} />;
   }
 
+  // Use empty list if real user (waiting for API integration) or mock data for dev
+  const chats = tgUser ? [] : mockChats;
+
   return (
-    <div className="pb-24">
+    <div className="pb-24 min-h-[100dvh] bg-gray-50">
       <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-gray-100 px-4 py-4">
         <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Чаты</h1>
       </header>
 
-      <div className="divide-y divide-gray-100">
-        {mockChats.map((chat) => {
-          const lastMessage = chat.messages[chat.messages.length - 1];
-          return (
-            <div 
-              key={chat.id}
-              onClick={() => setActiveChat(chat)}
-              className="flex items-center gap-4 p-4 hover:bg-gray-50 cursor-pointer transition-colors active:bg-gray-100"
-            >
-              <img 
-                src={chat.avatarUrl} 
-                alt={chat.name} 
-                className="w-14 h-14 rounded-full object-cover border border-gray-100 shrink-0"
-              />
-              <div className="flex-1 min-w-0">
-                <div className="flex justify-between items-baseline mb-1">
-                  <h2 className="font-semibold text-gray-900 truncate">{chat.name}</h2>
+      {chats.length === 0 ? (
+        <div className="flex flex-col items-center justify-center pt-24 px-6 text-center">
+          <div className="w-20 h-20 bg-blue-50 text-blue-300 rounded-full flex items-center justify-center mb-4">
+            <MessageSquareOff className="w-10 h-10" />
+          </div>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Нет отслеживаемых чатов</h2>
+          <p className="text-gray-500 text-sm max-w-[250px]">
+            Вы еще не добавили бота в чаты или каналы. Добавьте бота, чтобы он начал собирать историю сообщений.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-gray-100 bg-white">
+          {chats.map((chat) => {
+            const lastMessage = chat.messages[chat.messages.length - 1];
+            return (
+              <div 
+                key={chat.id}
+                onClick={() => setActiveChat(chat)}
+                className="flex items-center gap-4 p-4 hover:bg-gray-50 cursor-pointer transition-colors active:bg-gray-100"
+              >
+                <img 
+                  src={chat.avatarUrl} 
+                  alt={chat.name} 
+                  className="w-14 h-14 rounded-full object-cover border border-gray-100 shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex justify-between items-baseline mb-1">
+                    <h2 className="font-semibold text-gray-900 truncate">{chat.name}</h2>
+                    {lastMessage && (
+                      <span className="text-xs text-gray-400 shrink-0 ml-2">
+                        {formatTime(lastMessage.timestamp)}
+                      </span>
+                    )}
+                  </div>
                   {lastMessage && (
-                    <span className="text-xs text-gray-400 shrink-0 ml-2">
-                      {formatTime(lastMessage.timestamp)}
-                    </span>
+                    <p className="text-sm text-gray-500 truncate">
+                      {lastMessage.senderId === 'me' ? 'Вы: ' : ''}
+                      {lastMessage.status === 'deleted' ? 'Сообщение удалено' : lastMessage.text}
+                    </p>
                   )}
                 </div>
-                {lastMessage && (
-                  <p className="text-sm text-gray-500 truncate">
-                    {lastMessage.senderId === 'me' ? 'Вы: ' : ''}
-                    {lastMessage.status === 'deleted' ? 'Сообщение удалено' : lastMessage.text}
-                  </p>
-                )}
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
