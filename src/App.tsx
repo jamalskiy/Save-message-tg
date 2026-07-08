@@ -22,36 +22,18 @@ export default function App() {
       setIsTelegram(true);
       if (tg.initDataUnsafe?.user) {
         setTgUser(tg.initDataUnsafe.user);
+      } else {
+        setTgUser({ id: 123456789, first_name: 'TG', last_name: 'User' });
       }
     } else {
       setIsTelegram(false);
+      // Для тестов в браузере
+      setTgUser({ id: 123456789, first_name: 'Browser', last_name: 'User' });
     }
   }, []);
 
   if (isTelegram === null) {
     return <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50 text-gray-400">Загрузка...</div>;
-  }
-
-  if (!isTelegram) {
-    return (
-      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-gray-50 p-6 text-center">
-        <div className="bg-white p-8 rounded-3xl shadow-xl max-w-sm w-full border border-gray-100 flex flex-col items-center">
-          <div className="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-6">
-            <Bot className="w-10 h-10" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-3">Доступно только в Telegram</h1>
-          <p className="text-gray-500 mb-8 text-sm">
-            Откройте это приложение через нашего бота в Telegram, чтобы получить доступ к своим чатам и настройкам.
-          </p>
-          <a
-            href="https://t.me/SpyGramApp_bot" 
-            className="w-full bg-blue-600 text-white font-medium py-3 px-6 rounded-xl hover:bg-blue-700 transition-colors inline-block"
-          >
-            Перейти к боту
-          </a>
-        </div>
-      </div>
-    );
   }
 
   return (
